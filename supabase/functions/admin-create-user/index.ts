@@ -17,7 +17,7 @@ Deno.serve(async req=>{
   if(!supabaseUrl||!serviceRoleKey){console.error("Missing Edge Function environment configuration.");return reply({error:"Server configuration is incomplete."},500,req);}
   const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)return reply({error:"Authentication required."},401,req);
-  const adminClient=createClient(supabaseUrl,serviceRoleKey,{auth:{autoRefreshToken:false,persistSession:false}},200,req);
+  const adminClient=createClient(supabaseUrl,serviceRoleKey,{auth:{autoRefreshToken:false,persistSession:false}});
   const {data:authData,error:authError}=await adminClient.auth.getUser(token);
   if(authError||!authData.user)return reply({error:"Your session could not be verified. Please sign out and sign in again."},401,req);
   const {data:actor,error:actorError}=await adminClient.from("profiles").select("id,role,is_active").eq("id",authData.user.id).maybeSingle();
