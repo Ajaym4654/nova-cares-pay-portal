@@ -25,7 +25,24 @@ Deno.serve(async req=>{
  try{input=await req.json();}catch{return reply({error:"Invalid request."},400,req);}
  if(input.action==="record_login"){
   if(!actor?.is_active)return reply({error:"Active account required."},403,req);
-  const {error}=await db.from("login_activity").insert({user_id:auth.user.id,event_type:"login_success",user_agent:req.headers.get("user-agent")||null});
+  // Capture the originating client IP from trusted proxy headers when available.
+  const forwardedFor=req.headers.get("x-forwarded-for")||"";
+  const ipAddress=(req.headers.get("cf-connecting-ip")||req.headers.get("true-client-ip")||forwardedFor.split(",")[0]||req.headers.get("x-real-ip")||"").trim().replace(/^for=/i,"").replace(/^["']|["']$/g,"");
+  let approximateLocation:string|null=null;
+  // IP geolocation is approximate (city/region/country), never precise GPS.
+  if(ipAddress&&!/^(unknown|127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|::1$|fc[0-9a-f]{2}:|fd[0-9a-f]{2}:)/i.test(ipAddress)){
+   try{
+    const geoResponse=await fetch("https://ipapi.co/"+encodeURIComponent(ipAddress)+"/json/",{headers:{"Accept":"application/json"},signal:AbortSignal.timeout(2500)});
+    if(geoResponse.ok){
+     const geo=await geoResponse.json();
+     if(!geo.error){
+      const parts=[geo.city,geo.region,geo.country_name].map((v:unknown)=>String(v||"").trim()).filter(Boolean);
+      approximateLocation=parts.length?Array.from(new Set(parts)).join(", "):null;
+     }
+    }
+   }catch(_){/* Keep login recording available if geolocation lookup is unavailable. */}
+  }
+  const {error}=await db.from("login_activity").insert({user_id:auth.user.id,event_type:"login_success",user_agent:req.headers.get("user-agent")||null,ip_address:ipAddress||null,approximate_location:approximateLocation});
   if(error)return reply({error:"Could not record login activity: "+error.message},500,req);
   return reply({success:true},200,req);
  }
