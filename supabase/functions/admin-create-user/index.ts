@@ -40,7 +40,7 @@ Deno.serve(async req=>{
     const {data:priorProfile}=await adminClient.from("profiles").select("id,is_active,email,login_id").eq("id",prior.id).maybeSingle();
     if(priorProfile?.is_active)return reply({error:"A user with this email address is already registered."},409,req);
     const released="archived+"+prior.id+"@accounts.novacares.invalid";
-    const {error:releaseError}=await adminClient.auth.admin.updateUserById(prior.id,{email:released,email_confirm:true,ban_duration:"876000h"},200,req);
+    const {error:releaseError}=await adminClient.auth.admin.updateUserById(prior.id,{email:released,email_confirm:true,ban_duration:"876000h"});
     if(releaseError)return reply({error:"This email belongs to an older disabled account and could not be released: "+releaseError.message},409,req);
     if(priorProfile){
       const {error:archiveError}=await adminClient.from("profiles").update({email:released,login_id:released,is_active:false,updated_at:new Date().toISOString()},200,req).eq("id",prior.id);
@@ -52,7 +52,7 @@ Deno.serve(async req=>{
   }
   const {data:created,error:createError}=await adminClient.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:fullName}});
   if(createError||!created.user){console.error("Auth user creation failed:",createError?.message);return reply({error:createError?.message||"Unable to create account."},400,req);}
-  const {error:profileError}=await adminClient.from("profiles").insert({id:created.user.id,login_id:email,email,full_name:fullName,phone:phone||null,avatar_url:avatarUrl,job_title:role==="nurse"?jobTitle:null,role,is_active:true,must_change_password:false,created_by:authData.user.id},200,req);
+  const {error:profileError}=await adminClient.from("profiles").insert({id:created.user.id,login_id:email,email,full_name:fullName,phone:phone||null,avatar_url:avatarUrl,job_title:role==="nurse"?jobTitle:null,role,is_active:true,must_change_password:false,created_by:authData.user.id});
   if(profileError){console.error("Profile insert failed; rolling back auth user:",profileError.message);const {error:rollbackError}=await adminClient.auth.admin.deleteUser(created.user.id);if(rollbackError)console.error("Auth rollback failed:",rollbackError.message);return reply({error:profileError.message},400,req);}
   await adminClient.from("audit_logs").insert({actor_id:authData.user.id,action:"user_created",entity_type:"profile",entity_id:created.user.id,details:{email,role}});
   return reply({success:true,message:"Account created successfully. User can sign in immediately with the password you set."},200,req);
