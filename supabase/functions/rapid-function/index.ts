@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const allowedOrigins = new Set(["https://payrollnovacarestaffing.netlify.app","https://payroll.novacarestaffing.com"]);
+const allowedOrigins = new Set(["https://payrollnovacarestaffing.netlify.app","https://payroll.novacarestaffing.com","https://payment.novacarestaffing.com"]);
 const corsFor = (req: Request) => {
  const origin = req.headers.get("Origin") || "";
  const headers: Record<string,string> = {"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Max-Age":"86400","Vary":"Origin"};
