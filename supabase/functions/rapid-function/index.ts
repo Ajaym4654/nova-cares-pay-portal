@@ -43,11 +43,12 @@ Deno.serve(async req=>{
  if(targetErr||!target)return reply({error:"Account not found."},404,req);
  const protectedEmail="ajaym4654@gmail.com";
  const isPrimarySuperAdmin=actor.role==="super_admin"&&String(auth.user.email||"").trim().toLowerCase()===protectedEmail;
- if(["delete","set_password","update_profile","promote_to_super_admin"].includes(input.action)){
+ if(["delete","set_password","update_profile","promote_to_super_admin","demote_to_admin"].includes(input.action)){
   const {data:targetAuth}=await db.auth.admin.getUserById(target.id);
   const targetEmails=[target.email,target.login_id,targetAuth?.user?.email].map(value=>String(value||"").trim().toLowerCase());
   if(targetEmails.includes(protectedEmail))return reply({error:"This Primary Super Admin account is protected. Other administrators cannot delete it, change its password, or modify its account."},403,req);
  }
+ if(["promote_to_super_admin","demote_to_admin"].includes(input.action)&&!isPrimarySuperAdmin)return reply({error:"Only the Primary Super Admin can change administrator roles."},403,req);
  if(actor.role==="admin"&&target.role!=="nurse")return reply({error:"Admins can manage Nurse / Employee accounts only."},403,req);
  if(actor.role==="super_admin"&&(!["admin","nurse","super_admin"].includes(target.role)||(target.role==="super_admin"&&!isPrimarySuperAdmin)))return reply({error:"Only the Primary Super Admin can manage other Super Admin accounts."},403,req);
  if(target.id===actor.id)return reply({error:"You cannot modify your own administrator account here."},403,req);
@@ -58,6 +59,14 @@ Deno.serve(async req=>{
   if(error)return reply({error:error.message},400,req);
   await db.from("audit_logs").insert({actor_id:actor.id,action:"admin_promoted_to_super_admin",entity_type:"profile",entity_id:target.id,details:{previous_role:"admin",new_role:"super_admin"}});
   return reply({success:true,role:"super_admin"},200,req);
+ }
+ if(input.action==="demote_to_admin"){
+  if(!isPrimarySuperAdmin)return reply({error:"Only the Primary Super Admin can change administrator roles."},403,req);
+  if(!target.is_active||target.role!=="super_admin")return reply({error:"Only an active Super Admin account can be changed to Admin."},400,req);
+  const {error}=await db.from("profiles").update({role:"admin",updated_at:new Date().toISOString()}).eq("id",target.id);
+  if(error)return reply({error:error.message},400,req);
+  await db.from("audit_logs").insert({actor_id:actor.id,action:"super_admin_demoted_to_admin",entity_type:"profile",entity_id:target.id,details:{previous_role:"super_admin",new_role:"admin"}});
+  return reply({success:true,role:"admin"},200,req);
  }
  if(input.action==="set_password"){
   const password=String(input.password||"");
