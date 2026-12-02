@@ -68,3 +68,14 @@ nav a.active{box-shadow:inset 3px 0 #4d9a75}
 .login-page-btn:hover:not(:disabled){background:#edf5f0;border-color:#b9d1c1}
 .login-page-btn:disabled{opacity:.42;cursor:not-allowed}
 @media(max-width:500px){.login-pagination{align-items:flex-start;flex-direction:column}.login-pagination>div{width:100%;justify-content:space-between}}
+
+
+/* Larger, fully visible profile photos with a polished Nova frame */
+.avatar{width:42px;height:42px;flex:0 0 42px;border:2px solid #cfe2d7;background:#f5faf7;box-shadow:0 0 0 3px #eaf3ee}
+.avatar img{object-fit:contain;border-radius:50%;background:#f5faf7}
+.dashboard-photo-open,.dashboard-photo-fallback{width:72px;height:72px;flex-basis:72px;border:3px solid #d8e9df;background:#f7fbf8;box-shadow:0 2px 8px rgba(35,82,58,.10)}
+.dashboard-photo-open img{object-fit:contain;border-radius:50%;background:#f7fbf8}
+.profile-photo-large{width:104px;height:104px;border:4px solid #d8e9df;padding:3px;background:#f7fbf8;box-shadow:0 4px 14px rgba(35,82,58,.12);margin-bottom:16px}
+.profile-photo-large img{object-fit:contain;border-radius:50%;background:#f7fbf8}
+.profile-photo-large .profile-photo-open{border-radius:50%;overflow:hidden}
+@media(max-width:650px){.dashboard-photo-open,.dashboard-photo-fallback{width:64px;height:64px;flex-basis:64px}.profile-photo-large{width:96px;height:96px}}
