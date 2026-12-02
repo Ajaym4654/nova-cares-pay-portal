@@ -82,7 +82,10 @@ Deno.serve(async req=>{
   const {data:old}=await db.from("profiles").select("full_name,email").eq("id",target.id).single();
   const {error:authUpdate}=await db.auth.admin.updateUserById(target.id,{email,email_confirm:true,user_metadata:{full_name}});
   if(authUpdate)return reply({error:authUpdate.message},400,req);
-  const {error:profileUpdate}=await db.from("profiles").update({full_name,email,login_id:email,phone:phone||null,job_title:target.role==="nurse"?job_title:null,updated_at:new Date().toISOString()}).eq("id",target.id);
+  const avatar_url=String(input.avatar_url||"").trim();
+  const profileChanges:{full_name:string;email:string;login_id:string;phone:string|null;job_title:string|null;updated_at:string;avatar_url?:string}={full_name,email,login_id:email,phone:phone||null,job_title:target.role==="nurse"?job_title:null,updated_at:new Date().toISOString()};
+  if(avatar_url)profileChanges.avatar_url=avatar_url;
+  const {error:profileUpdate}=await db.from("profiles").update(profileChanges).eq("id",target.id);
   if(profileUpdate){await db.auth.admin.updateUserById(target.id,{email:old.email,email_confirm:true,user_metadata:{full_name:old.full_name}});return reply({error:profileUpdate.message},400,req);}
   await db.from("audit_logs").insert({actor_id:actor.id,action:"user_profile_updated",entity_type:"profile",entity_id:target.id,details:{email}});
   return reply({success:true},200,req);
