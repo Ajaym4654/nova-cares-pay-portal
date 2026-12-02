@@ -25,7 +25,7 @@ Deno.serve(async req=>{
  try{input=await req.json();}catch{return reply({error:"Invalid request."},400,req);}
  if(input.action==="record_login"){
   if(!actor?.is_active)return reply({error:"Active account required."},403,req);
-  const {error}=await db.from("login_activity").insert({user_id:auth.user.id,event_type:"login_success",user_agent:req.headers.get("user-agent")||null},200,req);
+  const {error}=await db.from("login_activity").insert({user_id:auth.user.id,event_type:"login_success",user_agent:req.headers.get("user-agent")||null});
   if(error)return reply({error:"Could not record login activity: "+error.message},500,req);
   return reply({success:true},200,req);
  }
@@ -61,7 +61,7 @@ Deno.serve(async req=>{
  if(input.action==="set_password"){
   const password=String(input.password||"");
   if(password.length<8||password.length>72)return reply({error:"Password must be between 8 and 72 characters."},400,req);
-  const {error}=await db.auth.admin.updateUserById(target.id,{password},200,req);
+  const {error}=await db.auth.admin.updateUserById(target.id,{password});
   if(error)return reply({error:error.message},400,req);
   await db.from("audit_logs").insert({actor_id:actor.id,action:"user_password_changed",entity_type:"profile",entity_id:target.id,details:{}});
   return reply({success:true},200,req);
@@ -83,7 +83,7 @@ Deno.serve(async req=>{
   const archivedEmail="archived+"+target.id+"@accounts.novacares.invalid";
   const {error:profileError}=await db.from("profiles").update({is_active:false,email:archivedEmail,login_id:archivedEmail,updated_at:new Date().toISOString()},200,req).eq("id",target.id);
   if(profileError)return reply({error:profileError.message},400,req);
-  const {error:authUpdateError}=await db.auth.admin.updateUserById(target.id,{email:archivedEmail,email_confirm:true,ban_duration:"876000h"},200,req);
+  const {error:authUpdateError}=await db.auth.admin.updateUserById(target.id,{email:archivedEmail,email_confirm:true,ban_duration:"876000h"});
   if(authUpdateError){
    await db.from("profiles").update({email:oldProfile.email,login_id:oldProfile.login_id,is_active:true,updated_at:new Date().toISOString()}).eq("id",target.id);
    return reply({error:"Could not revoke and release this account email: "+authUpdateError.message},400,req);
