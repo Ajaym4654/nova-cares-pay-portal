@@ -33,7 +33,7 @@ Deno.serve(async req=>{
  if(input.action==="self_update_profile"){
   const full_name=String(input.full_name||"").trim(),phone=String(input.phone||"").trim(),avatar_url=String(input.avatar_url||"").trim()||null;
   if(!full_name||full_name.length>120||phone.length>30)return reply({error:"Enter a valid name and phone number."},400,req);
-  const {error}=await db.from("profiles").update({full_name,phone:phone||null,avatar_url,updated_at:new Date().toISOString()},200,req).eq("id",actor.id);
+  const {error}=await db.from("profiles").update({full_name,phone:phone||null,avatar_url,updated_at:new Date().toISOString()}).eq("id",actor.id);
   if(error)return reply({error:error.message},400,req);
   await db.auth.admin.updateUserById(actor.id,{user_metadata:{...auth.user.user_metadata,full_name}});
   return reply({success:true},200,req);
@@ -53,7 +53,7 @@ Deno.serve(async req=>{
  if(input.action==="promote_to_super_admin"){
   if(actor.role!=="super_admin")return reply({error:"Only a Super Admin can promote another account."},403,req);
   if(!target.is_active||target.role!=="admin")return reply({error:"Only an active Admin account can be promoted."},400,req);
-  const {error}=await db.from("profiles").update({role:"super_admin",updated_at:new Date().toISOString()},200,req).eq("id",target.id);
+  const {error}=await db.from("profiles").update({role:"super_admin",updated_at:new Date().toISOString()}).eq("id",target.id);
   if(error)return reply({error:error.message},400,req);
   await db.from("audit_logs").insert({actor_id:actor.id,action:"admin_promoted_to_super_admin",entity_type:"profile",entity_id:target.id,details:{previous_role:"admin",new_role:"super_admin"}});
   return reply({success:true,role:"super_admin"},200,req);
@@ -72,7 +72,7 @@ Deno.serve(async req=>{
   const {data:old}=await db.from("profiles").select("full_name,email").eq("id",target.id).single();
   const {error:authUpdate}=await db.auth.admin.updateUserById(target.id,{email,email_confirm:true,user_metadata:{full_name}});
   if(authUpdate)return reply({error:authUpdate.message},400,req);
-  const {error:profileUpdate}=await db.from("profiles").update({full_name,email,login_id:email,phone:phone||null,job_title:target.role==="nurse"?job_title:null,updated_at:new Date().toISOString()},200,req).eq("id",target.id);
+  const {error:profileUpdate}=await db.from("profiles").update({full_name,email,login_id:email,phone:phone||null,job_title:target.role==="nurse"?job_title:null,updated_at:new Date().toISOString()}).eq("id",target.id);
   if(profileUpdate){await db.auth.admin.updateUserById(target.id,{email:old.email,email_confirm:true,user_metadata:{full_name:old.full_name}});return reply({error:profileUpdate.message},400,req);}
   await db.from("audit_logs").insert({actor_id:actor.id,action:"user_profile_updated",entity_type:"profile",entity_id:target.id,details:{email}});
   return reply({success:true},200,req);
@@ -81,7 +81,7 @@ Deno.serve(async req=>{
   const {data:oldProfile,error:oldError}=await db.from("profiles").select("email,login_id").eq("id",target.id).single();
   if(oldError||!oldProfile)return reply({error:"Unable to load account details."},400,req);
   const archivedEmail="archived+"+target.id+"@accounts.novacares.invalid";
-  const {error:profileError}=await db.from("profiles").update({is_active:false,email:archivedEmail,login_id:archivedEmail,updated_at:new Date().toISOString()},200,req).eq("id",target.id);
+  const {error:profileError}=await db.from("profiles").update({is_active:false,email:archivedEmail,login_id:archivedEmail,updated_at:new Date().toISOString()}).eq("id",target.id);
   if(profileError)return reply({error:profileError.message},400,req);
   const {error:authUpdateError}=await db.auth.admin.updateUserById(target.id,{email:archivedEmail,email_confirm:true,ban_duration:"876000h"});
   if(authUpdateError){
@@ -92,4 +92,4 @@ Deno.serve(async req=>{
   return reply({success:true,records_retained:true,email_released:true},200,req);
  }
  return reply({error:"Unknown action."},400,req);
-},200,req);
+});
