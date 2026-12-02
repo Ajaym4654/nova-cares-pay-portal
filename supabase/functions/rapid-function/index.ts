@@ -15,7 +15,7 @@ Deno.serve(async req=>{
  if(!url||!key)return reply({error:"Server configuration is incomplete."},500,req);
  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
  if(!token)return reply({error:"Authentication required."},401,req);
- const db=createClient(url,key,{auth:{autoRefreshToken:false,persistSession:false}},200,req);
+ const db=createClient(url,key,{auth:{autoRefreshToken:false,persistSession:false}});
  const {data:auth,error:authErr}=await db.auth.getUser(token);
  if(authErr||!auth.user)return reply({error:"Session expired. Sign in again."},401,req);
  const {data:actor,error:actorErr}=await db.from("profiles").select("id,role,is_active").eq("id",auth.user.id).maybeSingle();
