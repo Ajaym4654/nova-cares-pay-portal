@@ -42,13 +42,14 @@ Deno.serve(async req=>{
  const {data:target,error:targetErr}=await db.from("profiles").select("id,role,is_active,email,login_id").eq("id",input.user_id).maybeSingle();
  if(targetErr||!target)return reply({error:"Account not found."},404,req);
  const protectedEmail="ajaym4654@gmail.com";
+ const isPrimarySuperAdmin=actor.role==="super_admin"&&String(auth.user.email||"").trim().toLowerCase()===protectedEmail;
  if(["delete","set_password","update_profile","promote_to_super_admin"].includes(input.action)){
   const {data:targetAuth}=await db.auth.admin.getUserById(target.id);
   const targetEmails=[target.email,target.login_id,targetAuth?.user?.email].map(value=>String(value||"").trim().toLowerCase());
   if(targetEmails.includes(protectedEmail))return reply({error:"This Primary Super Admin account is protected. Other administrators cannot delete it, change its password, or modify its account."},403,req);
  }
  if(actor.role==="admin"&&target.role!=="nurse")return reply({error:"Admins can manage Nurse / Employee accounts only."},403,req);
- if(actor.role==="super_admin"&&!["admin","nurse"].includes(target.role))return reply({error:"This account cannot be managed here."},403,req);
+ if(actor.role==="super_admin"&&(!["admin","nurse","super_admin"].includes(target.role)||(target.role==="super_admin"&&!isPrimarySuperAdmin)))return reply({error:"Only the Primary Super Admin can manage other Super Admin accounts."},403,req);
  if(target.id===actor.id)return reply({error:"You cannot modify your own administrator account here."},403,req);
  if(input.action==="promote_to_super_admin"){
   if(actor.role!=="super_admin")return reply({error:"Only a Super Admin can promote another account."},403,req);
