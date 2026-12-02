@@ -33,7 +33,7 @@ Deno.serve(async req=>{
   if(!fullName||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return reply({error:"Enter a valid full name and email address."},400,req);
   if(password.length<8||password.length>72)return reply({error:"Password must be between 8 and 72 characters."},400,req);
   // Release emails from legacy soft-deleted accounts before provisioning a new account.
-  const {data:authUsers,error:listError}=await adminClient.auth.admin.listUsers({page:1,perPage:1000},200,req);
+  const {data:authUsers,error:listError}=await adminClient.auth.admin.listUsers({page:1,perPage:1000});
   if(listError)return reply({error:"Unable to verify whether this email is available: "+listError.message},500,req);
   const prior=authUsers.users.find(u=>(u.email||"").toLowerCase()===email);
   if(prior){
@@ -43,7 +43,7 @@ Deno.serve(async req=>{
     const {error:releaseError}=await adminClient.auth.admin.updateUserById(prior.id,{email:released,email_confirm:true,ban_duration:"876000h"});
     if(releaseError)return reply({error:"This email belongs to an older disabled account and could not be released: "+releaseError.message},409,req);
     if(priorProfile){
-      const {error:archiveError}=await adminClient.from("profiles").update({email:released,login_id:released,is_active:false,updated_at:new Date().toISOString()},200,req).eq("id",prior.id);
+      const {error:archiveError}=await adminClient.from("profiles").update({email:released,login_id:released,is_active:false,updated_at:new Date().toISOString()}).eq("id",prior.id);
       if(archiveError)return reply({error:"Email was released from authentication but old profile could not be archived: "+archiveError.message},500,req);
     }else{
       const {error:removeError}=await adminClient.auth.admin.deleteUser(prior.id);
