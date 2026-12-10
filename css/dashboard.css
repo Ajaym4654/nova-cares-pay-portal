@@ -106,3 +106,11 @@ nav a.active{box-shadow:inset 3px 0 #4d9a75}
 .audit-date{white-space:normal;font-size:9px;font-variant-numeric:tabular-nums;color:#64766b}
 .audit-empty{text-align:center!important;padding:28px!important;color:#84938a!important}
 @media(max-width:650px){.audit-panel-head{padding:13px}.audit-table{min-width:850px}.audit-table th,.audit-table td{padding:9px}.audit-count{font-size:7px}}
+
+
+.audit-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-top:1px solid #e5ece7;background:#f8fbf9;color:#718278;font-size:10px}
+.audit-pagination>div{display:flex;align-items:center;gap:8px}
+.audit-page-btn{border:1px solid #d6e2da;border-radius:6px;background:#fff;color:#315f48;padding:7px 12px;font:600 10px "DM Sans",sans-serif;cursor:pointer}
+.audit-page-btn:hover:not(:disabled){background:#edf5f0;border-color:#b9d1c1}
+.audit-page-btn:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:500px){.audit-pagination{align-items:flex-start;flex-direction:column}.audit-pagination>div{width:100%;justify-content:space-between}.audit-page-btn{flex:1}}
