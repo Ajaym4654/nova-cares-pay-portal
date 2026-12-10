@@ -79,3 +79,30 @@ nav a.active{box-shadow:inset 3px 0 #4d9a75}
 .profile-photo-large img{object-fit:contain;border-radius:50%;background:#f7fbf8}
 .profile-photo-large .profile-photo-open{border-radius:50%;overflow:hidden}
 @media(max-width:650px){.dashboard-photo-open,.dashboard-photo-fallback{width:128px;height:128px;flex-basis:128px}.profile-photo-large{width:96px;height:96px}}
+
+
+/* Audit log layout: keep the full table inside the content panel */
+.audit-panel{display:block;width:100%;max-width:100%;min-width:0;background:#fff;border:1px solid #dfe8e2;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px rgba(26,53,40,.045)}
+.audit-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;background:#f8fbf9;border-bottom:1px solid #e5ece7}
+.audit-panel-head h3{margin:0 0 5px;font:700 14px Manrope;color:#263f35}
+.audit-panel-head p{margin:0;font-size:10px;color:#788a80}
+.audit-count{flex:0 0 auto;padding:6px 9px;border:1px solid #d9e8df;border-radius:5px;background:#edf5f0;color:#47785e;font-size:8px;font-weight:800;letter-spacing:.8px}
+.audit-table-scroll{display:block;width:100%;max-width:100%;overflow-x:auto}
+.audit-table{width:100%;min-width:900px;border-collapse:collapse;table-layout:fixed;font-size:10px;line-height:1.45}
+.audit-table th{padding:11px 12px;text-align:left;background:#f1f6f2;color:#53685c;font-size:9px;font-weight:700;border-bottom:1px solid #dfe9e2;white-space:nowrap}
+.audit-table td{padding:11px 12px;vertical-align:top;text-align:left;color:#526157;border-bottom:1px solid #edf1ee;overflow-wrap:anywhere;word-break:normal}
+.audit-table tbody tr:nth-child(even){background:#fbfcfb}
+.audit-table tbody tr:hover{background:#f3f8f4}
+.audit-table th:nth-child(1){width:17%}
+.audit-table th:nth-child(2){width:19%}
+.audit-table th:nth-child(3){width:20%}
+.audit-table th:nth-child(4){width:28%}
+.audit-table th:nth-child(5){width:16%}
+.audit-admin{font-weight:700;color:#30483b}
+.audit-admin small,.audit-record small{display:block;margin-top:4px;color:#8a9990;font-size:9px;font-weight:400;overflow-wrap:anywhere}
+.audit-action{display:inline-block;padding:4px 7px;border-radius:5px;background:#edf5f0;color:#3f7657;font-size:9px;font-weight:600;overflow-wrap:anywhere}
+.audit-record b{font-size:9px;color:#52675c;font-weight:700;text-transform:capitalize}
+.audit-details{display:block;max-width:100%;padding:7px 8px;border:1px solid #edf0ed;border-radius:5px;background:#f8faf8;color:#5b6a60;font:9px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.audit-date{white-space:normal;font-size:9px;font-variant-numeric:tabular-nums;color:#64766b}
+.audit-empty{text-align:center!important;padding:28px!important;color:#84938a!important}
+@media(max-width:650px){.audit-panel-head{padding:13px}.audit-table{min-width:850px}.audit-table th,.audit-table td{padding:9px}.audit-count{font-size:7px}}
